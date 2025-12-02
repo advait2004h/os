@@ -1,0 +1,63 @@
+#include <stdio.h>
+
+typedef struct {
+    int pid, at, bt, pr, ct, tat, wt, rem_bt;
+} Process;
+
+int main() {
+    int n, i, completed = 0;
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    Process p[n];
+
+    int last_ct = 0;
+
+    for (i = 0; i < n; i++) {
+        p[i].pid = i + 1;
+        printf("Enter AT, BT and Priority for P%d: ", p[i].pid);
+        scanf("%d %d %d", &p[i].at, &p[i].bt, &p[i].pr);
+        p[i].rem_bt = p[i].bt;
+        p[i].ct = 0;
+    }
+
+    int time = 0;
+    while (completed < n) {
+        int idx = -1;
+        int best_pr = 1e9;
+
+        for (i = 0; i < n; i++) {
+            if (p[i].at <= time && p[i].rem_bt > 0 && p[i].pr < best_pr) {
+                best_pr = p[i].pr;
+                idx = i;
+            }
+        }
+
+        if (idx == -1) {
+            time++;
+            continue;
+        }
+
+        p[idx].rem_bt--;
+        time++;
+
+        if (p[idx].rem_bt == 0) {
+            p[idx].ct = time;
+            completed++;
+        }
+    }
+
+    float total_tat = 0, total_wt = 0;
+    printf("\nPID\tAT\tBT\tPR\tCT\tTAT\tWT\n");
+    for (i = 0; i < n; i++) {
+        p[i].tat = p[i].ct - p[i].at;
+        p[i].wt = p[i].tat - p[i].bt;
+        total_tat += p[i].tat;
+        total_wt += p[i].wt;
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\t%d\n",
+               p[i].pid, p[i].at, p[i].bt, p[i].pr, p[i].ct, p[i].tat, p[i].wt);
+    }
+    printf("Avg TAT = %.2f\n", total_tat / n);
+    printf("Avg WT  = %.2f\n", total_wt / n);
+
+    return 0;
+}

@@ -1,0 +1,64 @@
+#include <stdio.h>
+
+int main() {
+    int n, frames_count, i, j;
+    printf("Enter number of pages in reference string: ");
+    scanf("%d", &n);
+    int ref[n];
+    printf("Enter reference string: ");
+    for (i = 0; i < n; i++)
+        scanf("%d", &ref[i]);
+
+    printf("Enter number of frames: ");
+    scanf("%d", &frames_count);
+
+    int frames[frames_count];
+    int last_used[frames_count];
+    for (i = 0; i < frames_count; i++) {
+        frames[i] = -1;
+        last_used[i] = -1;
+    }
+
+    int time = 0;
+    int faults = 0;
+
+    for (i = 0; i < n; i++) {
+        int page = ref[i];
+        int found = 0;
+
+        for (j = 0; j < frames_count; j++) {
+            if (frames[j] == page) {
+                found = 1;
+                last_used[j] = time;
+                break;
+            }
+        }
+
+        if (!found) {
+            int pos = -1;
+            for (j = 0; j < frames_count; j++) {
+                if (frames[j] == -1) {
+                    pos = j;
+                    break;
+                }
+            }
+            if (pos == -1) {
+                int min_time = 1e9;
+                for (j = 0; j < frames_count; j++) {
+                    if (last_used[j] < min_time) {
+                        min_time = last_used[j];
+                        pos = j;
+                    }
+                }
+            }
+
+            frames[pos] = page;
+            last_used[pos] = time;
+            faults++;
+        }
+        time++;
+    }
+
+    printf("Total page faults (LRU): %d\n", faults);
+    return 0;
+}

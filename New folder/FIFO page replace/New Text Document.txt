@@ -1,0 +1,42 @@
+#include <stdio.h>
+
+int main() {
+    int n, frames_count, i, j;
+    printf("Enter number of pages in reference string: ");
+    scanf("%d", &n);
+    int ref[n];
+    printf("Enter reference string: ");
+    for (i = 0; i < n; i++)
+        scanf("%d", &ref[i]);
+
+    printf("Enter number of frames: ");
+    scanf("%d", &frames_count);
+
+    int frames[frames_count];
+    for (i = 0; i < frames_count; i++)
+        frames[i] = -1;
+
+    int front = 0;
+    int faults = 0;
+
+    for (i = 0; i < n; i++) {
+        int page = ref[i];
+        int found = 0;
+
+        for (j = 0; j < frames_count; j++) {
+            if (frames[j] == page) {
+                found = 1;
+                break;
+            }
+        }
+
+        if (!found) {
+            frames[front] = page;
+            front = (front + 1) % frames_count;
+            faults++;
+        }
+    }
+
+    printf("Total page faults (FIFO): %d\n", faults);
+    return 0;
+}
